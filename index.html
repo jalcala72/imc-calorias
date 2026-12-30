@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Calculadora de Calorías y Metabolismo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #3b82f6;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #0b1120 0%, #0f172a 50%, #111827 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .section-block {
+      margin-bottom: 18px;
+      padding: 14px 14px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-2);
+    }
+
+    .section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-person {
+      border-left-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.05);
+    }
+    .section-person .section-title { color: #7dd3fc; border-bottom-color: rgba(56, 189, 248, 0.25); }
+
+    .section-basic {
+      border-left-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.05);
+    }
+    .section-basic .section-title { color: #93c5fd; border-bottom-color: rgba(59, 130, 246, 0.25); }
+
+    .section-activity {
+      border-left-color: #a855f7;
+      background: rgba(168, 85, 247, 0.05);
+    }
+    .section-activity .section-title { color: #d8b4fe; border-bottom-color: rgba(168, 85, 247, 0.25); }
+
+    .section-goal {
+      border-left-color: #22c55e;
+      background: rgba(34, 197, 94, 0.05);
+    }
+    .section-goal .section-title { color: #86efac; border-bottom-color: rgba(34, 197, 94, 0.25); }
+
+    .info-callout {
+      font-size: 0.8rem;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent-2);
+    }
+
+    .radio-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .radio-pill {
+      position: relative;
+    }
+
+    .radio-pill input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-pill span {
+      display: block;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .radio-pill input:checked + span {
+      border-color: var(--accent-2);
+      background: rgba(59, 130, 246, 0.18);
+      color: #ffffff;
+    }
+
+    .goal-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .goal-group .radio-pill input:checked + span.lose {
+      border-color: var(--warn);
+      background: rgba(245, 158, 11, 0.18);
+    }
+
+    .goal-group .radio-pill input:checked + span.maintain {
+      border-color: var(--accent-2);
+      background: rgba(59, 130, 246, 0.18);
+    }
+
+    .goal-group .radio-pill input:checked + span.gain {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.18);
+    }
+
+    .toggle-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .toggle-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      gap: 10px;
+    }
+
+    .toggle-header label {
+      cursor: pointer;
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    .toggle-header input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sub-fields {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .results {
+      position: sticky;
+      top: 20px;
+    }
+
+    .stat-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card.highlight {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin: 2px 0;
+      color: #ffffff;
+    }
+
+    .stat-card.highlight .stat-value {
+      color: #4ade80;
+    }
+
+    .stat-sub {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .breakdown {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      padding: 5px 0;
+      color: #cbd5e1;
+    }
+
+    .breakdown-row strong {
+      color: #f8fafc;
+    }
+
+    .bar-wrap {
+      height: 10px;
+      background: #0b1120;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 12px 0 6px;
+    }
+
+    .bar-seg {
+      height: 100%;
+    }
+
+    .seg-bmr { background: #3b82f6; }
+    .seg-work { background: #a855f7; }
+    .seg-gym { background: #f59e0b; }
+    .seg-run { background: #22c55e; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #eff6ff;
+      margin-top: 10px;
+    }
+
+    .history-card {
+      margin-top: 20px;
+    }
+
+    .history-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .history-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+    }
+
+    .chip {
+      background: rgba(51, 65, 85, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 8px;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--accent-2);
+    }
+
+    .btn-sm.danger:hover {
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .save-status {
+      font-size: 0.85rem;
+      color: #4ade80;
+      text-align: center;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* 3-page stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .step-btn.active {
+      border-color: var(--accent-2);
+      background: rgba(59, 130, 246, 0.16);
+      color: #ffffff;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .step-btn.active .step-num {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+
+    .page-panel {
+      display: none;
+    }
+
+    .page-panel.active {
+      display: block;
+    }
+
+    .page-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .page-nav .btn {
+      width: auto;
+      min-width: 160px;
+      margin-top: 0;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-print {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #1c1917;
+    }
+
+    /* Diet plan section */
+    .section-diet {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.05);
+    }
+    .section-diet .section-title {
+      color: #fcd34d;
+      border-bottom-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .meal-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .meal-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      cursor: pointer;
+    }
+
+    .meal-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+
+    .meal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    .meal-table th,
+    .meal-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .meal-table th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .print-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .print-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .imc-scale-wrap {
+      position: relative;
+      margin-top: 28px;
+      padding-top: 4px;
+    }
+
+    .imc-scale-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .imc-seg-under { width: 14%; background: #38bdf8; }
+    .imc-seg-normal { width: 26%; background: #22c55e; }
+    .imc-seg-over { width: 20%; background: #f59e0b; }
+    .imc-seg-obese { width: 40%; background: #ef4444; }
+
+    .imc-marker-wrap {
+      position: absolute;
+      top: -26px;
+      left: 0%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.25s ease;
+      pointer-events: none;
+    }
+
+    .imc-marker-badge {
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .imc-marker {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 7px solid #ffffff;
+    }
+
+    .imc-zone-labels {
+      display: flex;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-top: 5px;
+      text-align: center;
+    }
+
+    .imc-zone-labels .z-under { width: 14%; color: #7dd3fc; }
+    .imc-zone-labels .z-normal { width: 26%; color: #86efac; }
+    .imc-zone-labels .z-over { width: 20%; color: #fcd34d; }
+    .imc-zone-labels .z-obese { width: 40%; color: #fca5a5; }
+
+    .imc-badge {
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .no-print {}
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+      }
+      .no-print,
+      header,
+      .stepper,
+      .page-nav,
+      .history-card,
+      #page1,
+      #page2 {
+        display: none !important;
+      }
+      #page3 {
+        display: block !important;
+      }
+      .card,
+      .stat-card {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .stat-value,
+      .stat-card.highlight .stat-value,
+      .breakdown-row strong,
+      .section-title,
+      h2, h3 {
+        color: #111827 !important;
+      }
+      .stat-label,
+      .stat-sub,
+      .breakdown-row,
+      .note,
+      .meal-table th,
+      .meal-table td {
+        color: #334155 !important;
+      }
+      .imc-marker {
+        border-top-color: #111827 !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Calculadora de Calorías y Metabolismo</h1>
+      <p>
+        Calcula cuántas calorías quemas en <strong>reposo absoluto (TMB)</strong>, tu gasto diario según tu
+        trabajo, gym y cardio, y cuántas calorías comer para <strong>bajar, mantener o subir de peso</strong>.
+      </p>
+      <div class="info-callout" style="max-width:640px; margin:12px auto 0; border-color:rgba(245,158,11,0.45); background:rgba(245,158,11,0.12); color:#fde68a;">
+        <strong>Aviso importante:</strong> Este programa es <strong>solo para uso de profesionales</strong> (nutricionistas, médicos o entrenadores calificados).
+      </div>
+    </header>
+
+    <nav class="stepper no-print" aria-label="Pasos del formulario">
+      <button type="button" class="step-btn active" data-step="1">
+        <span class="step-num">1</span> Datos personales
+      </button>
+      <button type="button" class="step-btn" data-step="2">
+        <span class="step-num">2</span> Datos completos y dieta
+      </button>
+      <button type="button" class="step-btn" data-step="3">
+        <span class="step-num">3</span> Resultado / Imprimir
+      </button>
+    </nav>
+
+    <form id="calcForm">
+      <!-- PÁGINA 1: DATOS PERSONALES -->
+      <div id="page1" class="page-panel active card">
+        <div class="section-block section-person">
+          <div class="section-title">1. Datos de la persona</div>
+
+          <div class="row">
+            <div class="field">
+              <label for="personName">Nombre completo</label>
+              <input type="text" id="personName" placeholder="Ej: Juan Pérez" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card-2); color:var(--text); font-size:0.95rem;" />
+            </div>
+            <div class="field">
+              <label for="personId">Cédula</label>
+              <input type="text" id="personId" placeholder="Ej: 12345678" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card-2); color:var(--text); font-size:0.95rem;" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="personCity">Ciudad</label>
+              <input type="text" id="personCity" placeholder="Ej: Caracas" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card-2); color:var(--text); font-size:0.95rem;" />
+            </div>
+            <div class="field">
+              <label for="personCountry">País</label>
+              <input type="text" id="personCountry" placeholder="Ej: Venezuela" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card-2); color:var(--text); font-size:0.95rem;" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="recordDate">Día de la consulta</label>
+            <input type="date" id="recordDate" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card-2); color:var(--text); font-size:0.95rem;" />
+          </div>
+        </div>
+
+        <div class="page-nav no-print" style="justify-content:flex-end;">
+          <button type="button" class="btn" data-goto="2">Siguiente: Datos completos →</button>
+        </div>
+      </div>
+
+      <!-- PÁGINA 2: DATOS COMPLETOS Y DIETA -->
+      <div id="page2" class="page-panel card">
+        <div class="section-block section-basic">
+          <div class="section-title">2. Datos básicos y composición corporal</div>
+
+          <div class="field">
+            <label>Sexo biológico (para la fórmula TMB)</label>
+            <div class="radio-group">
+              <label class="radio-pill">
+                <input type="radio" name="sex" value="male" checked />
+                <span>Hombre</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="sex" value="female" />
+                <span>Mujer</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="age">Edad (años)</label>
+              <input type="number" id="age" min="10" max="110" placeholder="Ej: 30" required />
+            </div>
+            <div class="field">
+              <label for="weight">Peso actual (kg)</label>
+              <input type="number" id="weight" min="25" max="300" step="0.1" placeholder="Ej: 75" required />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="height">Estatura (cm)</label>
+              <input type="number" id="height" min="100" max="240" placeholder="Ej: 175" required />
+            </div>
+            <div class="field">
+              <label for="bodyFat">% de grasa corporal <span style="font-weight:400; color:var(--muted);">(opcional)</span></label>
+              <input type="number" id="bodyFat" min="3" max="65" step="0.1" placeholder="Ej: 18" />
+            </div>
+          </div>
+          <div class="info-callout">
+            <strong>Nota:</strong> Con el <strong>% de grasa</strong>, los cálculos tienen <strong>menos porcentaje de error</strong> porque se usa la fórmula de <em>Katch-McArdle</em> (basada en tu masa magra). Si no lo tienes, déjalo vacío y el programa calculará normalmente con <em>Mifflin-St Jeor</em>.
+          </div>
+        </div>
+
+        <div class="section-block section-activity">
+          <div class="section-title">3. Tu día a día (fuera del reposo)</div>
+
+          <div class="field">
+            <label for="workLevel">¿Cómo consideras tu trabajo / rutina diaria?</label>
+            <select id="workLevel">
+              <option value="0.20">Sedentario / oficina (casi todo el día sentado)</option>
+              <option value="0.32" selected>Medio / ligero (caminas algo, trabajo de pie a ratos)</option>
+              <option value="0.45">Activo (de pie casi todo el día, movimiento constante)</option>
+              <option value="0.60">Full / muy físico (carga, construcción, reparto, etc.)</option>
+            </select>
+            <span class="hint">Esto suma las calorías de tu actividad diaria normal sin contar gym ni correr.</span>
+          </div>
+
+          <div class="toggle-box">
+            <div class="toggle-header" data-target="gymFields">
+              <label for="doesGym">¿Vas al gym / haces pesas?</label>
+              <input type="checkbox" id="doesGym" checked />
+            </div>
+            <div id="gymFields" class="sub-fields">
+              <div class="row">
+                <div class="field">
+                  <label for="gymDays">Días por semana</label>
+                  <input type="number" id="gymDays" min="1" max="7" placeholder="Ej: 4" />
+                </div>
+                <div class="field">
+                  <label for="gymMins">Minutos por sesión</label>
+                  <input type="number" id="gymMins" min="10" max="240" placeholder="Ej: 60" />
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="gymIntensity">Intensidad</label>
+                <select id="gymIntensity">
+                  <option value="3.5">Suave (poco peso, descansos largos)</option>
+                  <option value="5.0" selected>Moderada (entrenamiento normal de fuerza)</option>
+                  <option value="6.5">Intensa (pesado, descansos cortos, circuitos)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="toggle-box">
+            <div class="toggle-header" data-target="runFields">
+              <label for="doesRun">¿Sales a correr o trotar?</label>
+              <input type="checkbox" id="doesRun" />
+            </div>
+            <div id="runFields" class="sub-fields hidden">
+              <div class="row">
+                <div class="field">
+                  <label for="runKm">¿Cuántos km por salida?</label>
+                  <input type="number" id="runKm" min="0.5" max="60" step="0.5" placeholder="Ej: 5" />
+                </div>
+                <div class="field">
+                  <label for="runDays">Días por semana</label>
+                  <input type="number" id="runDays" min="1" max="7" placeholder="Ej: 3" />
+                </div>
+              </div>
+              <span class="hint">Se estima ~1 kcal por kg de peso corporal por cada kilómetro corrido.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="extraSteps">¿Caminas extra o haces otro cardio? (minutos/día aprox.)</label>
+            <input type="number" id="extraSteps" min="0" max="300" placeholder="Ej: 0" />
+          </div>
+        </div>
+
+        <div class="section-block section-goal">
+          <div class="section-title">4. Tu objetivo</div>
+
+          <div class="field">
+            <label>¿Qué quieres lograr?</label>
+            <div class="goal-group">
+              <label class="radio-pill">
+                <input type="radio" name="goal" value="lose" checked />
+                <span class="lose">Bajar peso</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="goal" value="maintain" />
+                <span class="maintain">Mantenerme</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="goal" value="gain" />
+                <span class="gain">Subir peso</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field" id="planField">
+            <div class="row">
+              <div class="field" style="margin-bottom:0;">
+                <label for="targetKg" id="targetKgLabel">¿Cuántos kilos quieres bajar?</label>
+                <input type="number" id="targetKg" min="0.5" max="100" step="0.5" placeholder="Ej: 5" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="targetDays">¿En cuántos días?</label>
+                <input type="number" id="targetDays" min="7" max="730" step="1" placeholder="Ej: 70" />
+              </div>
+            </div>
+            <span class="hint" id="planHint">Calculado usando 1 kg de grasa ≈ 7.700 kcal.</span>
+          </div>
+        </div>
+
+        <div class="section-block section-diet">
+          <div class="section-title">5. Plan de dietas básico (comidas del día)</div>
+          <p class="hint" style="margin-bottom:10px;">
+            Desmarca cualquier comida si deseas hacer <strong>ayuno matutino</strong> (sin desayuno) o <strong>ayuno nocturno</strong> (sin cena). Las calorías se repartirán automáticamente entre las comidas activas.
+          </p>
+          <div class="meal-list">
+            <div class="meal-item">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+                <input type="checkbox" id="mealBreakfast" checked />
+                <strong>Desayuno</strong>
+              </label>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="pctBreakfast" min="0" max="100" step="1" value="25" style="width:68px; padding:5px 8px; text-align:right;" />
+                <span class="hint">%</span>
+              </div>
+            </div>
+            <div class="meal-item">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+                <input type="checkbox" id="mealSnackAM" checked />
+                <strong>Merienda AM</strong>
+              </label>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="pctSnackAM" min="0" max="100" step="1" value="10" style="width:68px; padding:5px 8px; text-align:right;" />
+                <span class="hint">%</span>
+              </div>
+            </div>
+            <div class="meal-item">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+                <input type="checkbox" id="mealLunch" checked />
+                <strong>Almuerzo</strong>
+              </label>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="pctLunch" min="0" max="100" step="1" value="35" style="width:68px; padding:5px 8px; text-align:right;" />
+                <span class="hint">%</span>
+              </div>
+            </div>
+            <div class="meal-item">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+                <input type="checkbox" id="mealSnackPM" checked />
+                <strong>Merienda PM</strong>
+              </label>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="pctSnackPM" min="0" max="100" step="1" value="10" style="width:68px; padding:5px 8px; text-align:right;" />
+                <span class="hint">%</span>
+              </div>
+            </div>
+            <div class="meal-item">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+                <input type="checkbox" id="mealDinner" checked />
+                <strong>Cena</strong>
+              </label>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="pctDinner" min="0" max="100" step="1" value="20" style="width:68px; padding:5px 8px; text-align:right;" />
+                <span class="hint">%</span>
+              </div>
+            </div>
+          </div>
+          <div id="mealTotalInfo" class="hint" style="margin-top:8px;"></div>
+          <div id="mealWarning" class="hint" style="color:#fca5a5; margin-top:4px;"></div>
+        </div>
+
+        <div class="page-nav no-print">
+          <button type="button" class="btn btn-secondary" data-goto="1">← Datos personales</button>
+          <button type="submit" class="btn" id="toResultsBtn">Ver resultado para imprimir →</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- PÁGINA 3: RESULTADO PLANO LISTO PARA IMPRIMIR -->
+    <div id="page3" class="page-panel card">
+      <div class="print-header">
+        <div>
+          <h2 style="font-size:1.35rem; margin-bottom:4px;">Informe de Calorías y Plan Diario</h2>
+          <div class="hint" id="printPersonSummary">—</div>
+        </div>
+        <div class="hint" id="printDateSummary" style="text-align:right;">—</div>
+      </div>
+
+      <div class="print-grid">
+        <div class="stat-card">
+          <div class="stat-label">Reposo absoluto (TMB)</div>
+          <div class="stat-value" id="bmrValue">—</div>
+          <div class="stat-sub">Lo que quemas solo por existir, sin moverte.</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Mantenimiento diario (GET)</div>
+          <div class="stat-value" id="tdeeValue">—</div>
+          <div class="stat-sub">Lo que quemas en promedio al día con tu rutina.</div>
+        </div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="stat-label" id="targetLabel">Meta diaria recomendada</div>
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div class="stat-value" id="targetValue">—</div>
+          <div id="deltaBadge" style="font-size:1rem; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.4);">—</div>
+        </div>
+        <div class="stat-sub" id="targetSub">Ajustado a tu objetivo.</div>
+      </div>
+
+      <div class="print-grid">
+        <div class="stat-card" style="margin-bottom:0;">
+          <div class="stat-label" style="margin-bottom:6px;">Desglose promedio por día</div>
+          <div class="breakdown-row">
+            <span>Reposo absoluto (TMB)</span>
+            <strong id="bdBmr">—</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Trabajo / rutina diaria</span>
+            <strong id="bdWork">—</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Gym / pesas</span>
+            <strong id="bdGym">—</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Correr / caminata extra</span>
+            <strong id="bdRun">—</strong>
+          </div>
+
+          <div class="bar-wrap" aria-label="Gráfico de desglose calórico">
+            <div class="bar-seg seg-bmr" id="barBmr" style="width:65%"></div>
+            <div class="bar-seg seg-work" id="barWork" style="width:20%"></div>
+            <div class="bar-seg seg-gym" id="barGym" style="width:10%"></div>
+            <div class="bar-seg seg-run" id="barRun" style="width:5%"></div>
+          </div>
+          <div class="legend">
+            <span><i class="dot seg-bmr"></i>Reposo</span>
+            <span><i class="dot seg-work"></i>Trabajo</span>
+            <span><i class="dot seg-gym"></i>Gym</span>
+            <span><i class="dot seg-run"></i>Correr/Extra</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="stat-card" style="margin-bottom:12px;">
+            <div class="stat-label">Tu IMC aproximado</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">
+              <strong id="imcValue" style="font-size:1.6rem;">—</strong>
+              <span id="imcLabel" class="imc-badge">—</span>
+            </div>
+            <div class="imc-scale-wrap" aria-label="Barra de IMC">
+              <div class="imc-marker-wrap" id="imcMarkerWrap">
+                <span class="imc-marker-badge" id="imcMarkerText">—</span>
+                <div class="imc-marker" id="imcMarker"></div>
+              </div>
+              <div class="imc-scale-bar">
+                <div class="imc-seg-under" title="Bajo peso (<18.5)"></div>
+                <div class="imc-seg-normal" title="Peso normal (18.5 - 24.9)"></div>
+                <div class="imc-seg-over" title="Sobrepeso (25 - 29.9)"></div>
+                <div class="imc-seg-obese" title="Obesidad (≥30)"></div>
+              </div>
+              <div class="imc-zone-labels">
+                <span class="z-under">Bajo</span>
+                <span class="z-normal">Normal</span>
+                <span class="z-over">Sobrepeso</span>
+                <span class="z-obese">Obesidad</span>
+              </div>
+              <div class="hint" id="imcThresholdHint" style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border); font-size:0.84rem; color:#e2e8f0;"></div>
+            </div>
+          </div>
+
+          <div class="stat-card hidden" id="bodyCompCard" style="margin-bottom:0; border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.06);">
+            <div class="stat-label" style="color:#7dd3fc;">Composición corporal (% de grasa)</div>
+            <div class="breakdown-row" style="padding:4px 0;">
+              <span>Masa magra (músculo/hueso)</span>
+              <strong id="leanMassVal">—</strong>
+            </div>
+            <div class="breakdown-row" style="padding:4px 0;">
+              <span>Masa grasa</span>
+              <strong id="fatMassVal">—</strong>
+            </div>
+            <div class="breakdown-row" style="padding:4px 0;">
+              <span>Categoría estimada</span>
+              <strong id="bfCategoryVal">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card" style="margin-top:14px; margin-bottom:0;">
+        <div class="stat-label">Distribución del plan de comidas diario</div>
+        <table class="meal-table" id="mealTable">
+          <thead>
+            <tr>
+              <th>Comida</th>
+              <th>Porcentaje</th>
+              <th>Calorías estimadas</th>
+            </tr>
+          </thead>
+          <tbody id="mealTableBody"></tbody>
+        </table>
+        <div class="hint" id="fastingNote" style="margin-top:8px;"></div>
+      </div>
+
+      <p class="note" id="formulaNote">
+        Cálculo estimado con la fórmula de <strong>Mifflin-St Jeor</strong>. Úsalo como punto de partida durante
+        2–3 semanas y ajusta ±150–200 kcal según cómo evolucione tu peso real.
+      </p>
+
+      <div class="page-nav no-print" style="flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" data-goto="2">← Editar datos</button>
+        <button type="button" id="saveBtn" class="btn btn-save" style="margin-top:0;">¿Desea guardar?</button>
+        <button type="button" id="printBtn" class="btn btn-print">Imprimir resultado</button>
+      </div>
+      <div id="saveStatus" class="save-status no-print"></div>
+    </div>
+
+    <!-- HISTORIAL / BUSCADOR -->
+    <div class="card history-card">
+      <div class="section-title">Buscar y consultar registros guardados</div>
+      <div class="row" style="align-items:end;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="searchInput">Buscar por cédula o nombre</label>
+          <input type="text" id="searchInput" placeholder="Escribe una cédula o nombre..." style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card-2); color:var(--text); font-size:0.95rem;" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <button type="button" id="clearSearchBtn" class="btn-sm" style="height:41px;">Mostrar todos</button>
+        </div>
+      </div>
+      <div class="history-actions" style="flex-wrap:wrap; margin-top:10px;">
+        <button type="button" id="exportJsonBtn" class="btn-sm">Exportar respaldo (.json)</button>
+        <button type="button" id="exportCsvBtn" class="btn-sm">Exportar Excel (.csv)</button>
+        <button type="button" id="importJsonBtn" class="btn-sm">Importar respaldo (.json)</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+      </div>
+      <div id="backupStatus" class="hint" style="margin-top:6px; color:#4ade80;"></div>
+      <div id="historyList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("calcForm");
+    const doesGym = document.getElementById("doesGym");
+    const gymFields = document.getElementById("gymFields");
+    const doesRun = document.getElementById("doesRun");
+    const runFields = document.getElementById("runFields");
+    const planField = document.getElementById("planField");
+    const targetKgLabel = document.getElementById("targetKgLabel");
+    const planHint = document.getElementById("planHint");
+
+    const MEALS = [
+      { id: "mealBreakfast", pctId: "pctBreakfast", name: "Desayuno", defaultWeight: 25 },
+      { id: "mealSnackAM", pctId: "pctSnackAM", name: "Merienda AM", defaultWeight: 10 },
+      { id: "mealLunch", pctId: "pctLunch", name: "Almuerzo", defaultWeight: 35 },
+      { id: "mealSnackPM", pctId: "pctSnackPM", name: "Merienda PM", defaultWeight: 10 },
+      { id: "mealDinner", pctId: "pctDinner", name: "Cena", defaultWeight: 20 }
+    ];
+
+    function goToPage(step) {
+      document.querySelectorAll(".page-panel").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".step-btn").forEach((el) => el.classList.remove("active"));
+      const panel = document.getElementById("page" + step);
+      const btn = document.querySelector(`.step-btn[data-step="${step}"]`);
+      if (panel) panel.classList.add("active");
+      if (btn) btn.classList.add("active");
+      if (String(step) === "3") calculate();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderMeals(targetKcal) {
+      const tbody = document.getElementById("mealTableBody");
+      const warning = document.getElementById("mealWarning");
+      const totalInfo = document.getElementById("mealTotalInfo");
+      const fastingNote = document.getElementById("fastingNote");
+      const active = MEALS
+        .filter((m) => document.getElementById(m.id)?.checked)
+        .map((m) => {
+          const val = parseFloat(document.getElementById(m.pctId)?.value);
+          return { ...m, weight: !isNaN(val) && val > 0 ? val : 0 };
+        });
+
+      if (active.length === 0) {
+        warning.textContent = "Debes dejar al menos una comida activa.";
+        if (totalInfo) totalInfo.textContent = "";
+        tbody.innerHTML = `<tr><td colspan="3">Sin comidas seleccionadas.</td></tr>`;
+        fastingNote.textContent = "";
+        return;
+      }
+
+      const totalWeight = active.reduce((sum, m) => sum + m.weight, 0);
+      if (totalInfo) {
+        totalInfo.textContent = `Suma de porcentajes activos: ${totalWeight.toFixed(0)}%${totalWeight !== 100 ? " (se ajustará proporcionalmente al 100% en el resultado)." : "."}`;
+      }
+      if (totalWeight <= 0) {
+        warning.textContent = "Asigna un porcentaje mayor a 0 a las comidas activas.";
+        tbody.innerHTML = `<tr><td colspan="3">Sin porcentajes válidos.</td></tr>`;
+        fastingNote.textContent = "";
+        return;
+      }
+
+      warning.textContent = "";
+      tbody.innerHTML = active
+        .map((m) => {
+          const pct = (m.weight / totalWeight) * 100;
+          const kcal = (targetKcal * m.weight) / totalWeight;
+          return `
+            <tr>
+              <td><strong>${m.name}</strong></td>
+              <td>${pct.toFixed(0)}%</td>
+              <td><strong>${Math.round(kcal).toLocaleString("es-ES")} kcal</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const hasBreakfast = document.getElementById("mealBreakfast")?.checked;
+      const hasDinner = document.getElementById("mealDinner")?.checked;
+      if (!hasBreakfast && !hasDinner) {
+        fastingNote.textContent = "Modalidad: ayuno matutino y nocturno (solo comidas intermedias).";
+      } else if (!hasBreakfast) {
+        fastingNote.textContent = "Modalidad: ayuno matutino (sin desayuno).";
+      } else if (!hasDinner) {
+        fastingNote.textContent = "Modalidad: ayuno nocturno (sin cena).";
+      } else {
+        fastingNote.textContent = `Distribución repartida en ${active.length} comidas activas.`;
+      }
+    }
+
+    function syncToggles() {
+      gymFields.classList.toggle("hidden", !doesGym.checked);
+      runFields.classList.toggle("hidden", !doesRun.checked);
+      const goal = form.elements["goal"].value;
+      planField.classList.toggle("hidden", goal === "maintain");
+      if (goal === "lose") {
+        targetKgLabel.textContent = "¿Cuántos kilos quieres bajar?";
+      } else if (goal === "gain") {
+        targetKgLabel.textContent = "¿Cuántos kilos quieres subir?";
+      }
+    }
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString("es-ES") + " kcal";
+    }
+
+    function getImcCategory(imc) {
+      if (imc < 18.5) return "Bajo peso";
+      if (imc < 25) return "Peso normal";
+      if (imc < 30) return "Sobrepeso";
+      return "Obesidad";
+    }
+
+    function getBodyFatCategory(bf, sex) {
+      if (sex === "male") {
+        if (bf < 6) return "Grasa esencial";
+        if (bf < 14) return "Atleta";
+        if (bf < 18) return "Fitness";
+        if (bf < 25) return "Promedio";
+        return "Alto";
+      } else {
+        if (bf < 14) return "Grasa esencial";
+        if (bf < 21) return "Atleta";
+        if (bf < 25) return "Fitness";
+        if (bf < 32) return "Promedio";
+        return "Alto";
+      }
+    }
+
+    function calculate() {
+      const sex = form.elements["sex"].value;
+      const age = parseFloat(document.getElementById("age").value) || 0;
+      const weight = parseFloat(document.getElementById("weight").value) || 0;
+      const height = parseFloat(document.getElementById("height").value) || 0;
+      const workFactor = parseFloat(document.getElementById("workLevel").value) || 0.2;
+      const bodyFatRaw = document.getElementById("bodyFat").value.trim();
+      const bodyFat = bodyFatRaw !== "" ? parseFloat(bodyFatRaw) : null;
+      const hasBodyFat = bodyFat !== null && !isNaN(bodyFat) && bodyFat >= 3 && bodyFat <= 65;
+
+      if (age <= 0 || weight <= 0 || height <= 0) return;
+
+      // 1. TMB (Katch-McArdle si hay % de grasa; si no, Mifflin-St Jeor)
+      let bmr = (10 * weight) + (6.25 * height) - (5 * age) + (sex === "male" ? 5 : -161);
+      let fatMass = null;
+      let leanMass = null;
+      let formulaUsed = "Mifflin-St Jeor";
+
+      if (hasBodyFat) {
+        fatMass = weight * (bodyFat / 100);
+        leanMass = weight - fatMass;
+        bmr = 370 + (21.6 * leanMass);
+        formulaUsed = "Katch-McArdle";
+      }
+
+      // 2. Trabajo / actividad diaria (sin ejercicio estructurado)
+      const workKcal = bmr * workFactor;
+
+      // 3. Gym / pesas (promedio diario)
+      let gymDaily = 0;
+      if (doesGym.checked) {
+        const days = Math.max(0, Math.min(7, parseFloat(document.getElementById("gymDays").value) || 0));
+        const mins = Math.max(0, parseFloat(document.getElementById("gymMins").value) || 0);
+        const met = parseFloat(document.getElementById("gymIntensity").value) || 5.0;
+        const kcalPerSession = met * weight * (mins / 60);
+        gymDaily = (kcalPerSession * days) / 7;
+      }
+
+      // 4. Correr (promedio diario) + caminata extra
+      let runDaily = 0;
+      if (doesRun.checked) {
+        const km = Math.max(0, parseFloat(document.getElementById("runKm").value) || 0);
+        const days = Math.max(0, Math.min(7, parseFloat(document.getElementById("runDays").value) || 0));
+        // Aprox. 1 kcal por kg por km
+        runDaily += (1.0 * weight * km * days) / 7;
+      }
+      const extraMins = Math.max(0, parseFloat(document.getElementById("extraSteps").value) || 0);
+      if (extraMins > 0) {
+        // Caminata moderada ~3.3 MET
+        runDaily += 3.3 * weight * (extraMins / 60);
+      }
+
+      // 5. Gasto energético total (mantenimiento)
+      const tdee = bmr + workKcal + gymDaily + runDaily;
+
+      // 6. Meta según objetivo (1 kg de grasa ≈ 7.700 kcal)
+      const KCAL_PER_KG = 7700;
+      const goal = form.elements["goal"].value;
+      const targetKg = Math.max(0.1, parseFloat(document.getElementById("targetKg").value) || 0);
+      const targetDays = Math.max(1, parseFloat(document.getElementById("targetDays").value) || 1);
+      const totalDelta = targetKg * KCAL_PER_KG;
+      const dailyDelta = totalDelta / targetDays;
+      const kgPerWeek = (targetKg / targetDays) * 7;
+
+      let target = tdee;
+      let targetLabel = "Meta diaria para mantenerte";
+      let targetSub = "Comes aproximadamente lo mismo que quemas.";
+      const deltaBadge = document.getElementById("deltaBadge");
+
+      if (goal === "lose") {
+        target = tdee - dailyDelta;
+        targetLabel = "Meta diaria para bajar de peso";
+        targetSub = `En ${targetDays} días: ${totalDelta.toLocaleString("es-ES")} kcal menos (~${kgPerWeek.toFixed(2)} kg/sem).`;
+        deltaBadge.textContent = `Resta −${Math.round(dailyDelta).toLocaleString("es-ES")} kcal/día`;
+        deltaBadge.style.background = "rgba(245, 158, 11, 0.18)";
+        deltaBadge.style.color = "#fbbf24";
+        deltaBadge.style.borderColor = "rgba(245, 158, 11, 0.45)";
+        planHint.textContent = `Para bajar ${targetKg} kg en ${targetDays} días necesitas un déficit total de ${totalDelta.toLocaleString("es-ES")} kcal (1 kg ≈ 7.700 kcal).`;
+        if (dailyDelta > 1000 || target < bmr * 0.85) {
+          targetSub += " ⚠️ Ritmo muy agresivo: considera aumentar el número de días.";
+        }
+      } else if (goal === "gain") {
+        target = tdee + dailyDelta;
+        targetLabel = "Meta diaria para subir de peso";
+        targetSub = `En ${targetDays} días: +${totalDelta.toLocaleString("es-ES")} kcal más (~${kgPerWeek.toFixed(2)} kg/sem).`;
+        deltaBadge.textContent = `Suma +${Math.round(dailyDelta).toLocaleString("es-ES")} kcal/día`;
+        deltaBadge.style.background = "rgba(34, 197, 94, 0.18)";
+        deltaBadge.style.color = "#4ade80";
+        deltaBadge.style.borderColor = "rgba(34, 197, 94, 0.45)";
+        planHint.textContent = `Para subir ${targetKg} kg en ${targetDays} días necesitas un superávit total de ${totalDelta.toLocaleString("es-ES")} kcal (1 kg ≈ 7.700 kcal).`;
+        if (dailyDelta > 1000) {
+          targetSub += " ⚠️ Superávit muy alto: podrías ganar demasiada grasa. Considera más días.";
+        }
+      } else {
+        deltaBadge.textContent = "Ajuste: 0 kcal/día";
+        deltaBadge.style.background = "rgba(59, 130, 246, 0.18)";
+        deltaBadge.style.color = "#60a5fa";
+        deltaBadge.style.borderColor = "rgba(59, 130, 246, 0.45)";
+      }
+
+      // Actualizar UI
+      document.getElementById("bmrValue").textContent = fmt(bmr);
+      document.getElementById("tdeeValue").textContent = fmt(tdee);
+      document.getElementById("targetLabel").textContent = targetLabel;
+      document.getElementById("targetValue").textContent = fmt(target);
+      document.getElementById("targetSub").textContent = targetSub;
+
+      document.getElementById("bdBmr").textContent = fmt(bmr);
+      document.getElementById("bdWork").textContent = fmt(workKcal);
+      document.getElementById("bdGym").textContent = fmt(gymDaily);
+      document.getElementById("bdRun").textContent = fmt(runDaily);
+
+      document.getElementById("barBmr").style.width = ((bmr / tdee) * 100).toFixed(1) + "%";
+      document.getElementById("barWork").style.width = ((workKcal / tdee) * 100).toFixed(1) + "%";
+      document.getElementById("barGym").style.width = ((gymDaily / tdee) * 100).toFixed(1) + "%";
+      document.getElementById("barRun").style.width = ((runDaily / tdee) * 100).toFixed(1) + "%";
+
+      const heightM = height / 100;
+      const imc = weight / (heightM * heightM);
+      const imcCat = getImcCategory(imc);
+      const imcLabelEl = document.getElementById("imcLabel");
+      document.getElementById("imcValue").textContent = imc.toFixed(1);
+      imcLabelEl.textContent = imcCat;
+
+      const imcColors = {
+        "Bajo peso": { bg: "rgba(56,189,248,0.18)", fg: "#7dd3fc", bd: "rgba(56,189,248,0.45)" },
+        "Peso normal": { bg: "rgba(34,197,94,0.18)", fg: "#86efac", bd: "rgba(34,197,94,0.45)" },
+        "Sobrepeso": { bg: "rgba(245,158,11,0.18)", fg: "#fcd34d", bd: "rgba(245,158,11,0.45)" },
+        "Obesidad": { bg: "rgba(239,68,68,0.18)", fg: "#fca5a5", bd: "rgba(239,68,68,0.45)" }
+      };
+      const c = imcColors[imcCat] || imcColors["Peso normal"];
+      imcLabelEl.style.background = c.bg;
+      imcLabelEl.style.color = c.fg;
+      imcLabelEl.style.borderColor = c.bd;
+
+      const imcPct = Math.max(4, Math.min(96, ((imc - 15) / 25) * 100));
+      document.getElementById("imcMarkerWrap").style.left = imcPct.toFixed(1) + "%";
+      document.getElementById("imcMarkerText").textContent = imc.toFixed(1);
+
+      const weightOutOfObese = 29.9 * heightM * heightM;
+      const weightNormalMax = 24.9 * heightM * heightM;
+      const thresholdEl = document.getElementById("imcThresholdHint");
+      if (imc >= 30) {
+        const diff = Math.max(0, weight - weightOutOfObese);
+        thresholdEl.innerHTML = `Próxima meta: bajar <strong>${diff.toFixed(1)} kg</strong> para salir de Obesidad (<strong>${weightOutOfObese.toFixed(1)} kg</strong>).`;
+      } else if (imc >= 25) {
+        const diff = Math.max(0, weight - weightNormalMax);
+        thresholdEl.innerHTML = `Próxima meta: bajar <strong>${diff.toFixed(1)} kg</strong> para entrar en Normal (<strong>${weightNormalMax.toFixed(1)} kg</strong>).`;
+      } else if (imc >= 18.5) {
+        thresholdEl.innerHTML = `En zona saludable. Límite superior: <strong>${weightNormalMax.toFixed(1)} kg</strong>.`;
+      } else {
+        const weightNormalMin = 18.5 * heightM * heightM;
+        const diff = Math.max(0, weightNormalMin - weight);
+        thresholdEl.innerHTML = `Próxima meta: subir <strong>${diff.toFixed(1)} kg</strong> para entrar en Normal (<strong>${weightNormalMin.toFixed(1)} kg</strong>).`;
+      }
+
+      const bodyCompCard = document.getElementById("bodyCompCard");
+      const formulaNote = document.getElementById("formulaNote");
+      if (hasBodyFat) {
+        bodyCompCard.classList.remove("hidden");
+        document.getElementById("leanMassVal").textContent = leanMass.toFixed(1) + " kg";
+        document.getElementById("fatMassVal").textContent = fatMass.toFixed(1) + " kg";
+        document.getElementById("bfCategoryVal").textContent = getBodyFatCategory(bodyFat, sex);
+        formulaNote.innerHTML = `Cálculo con <strong>${formulaUsed}</strong> usando tu <strong>% de grasa (${bodyFat}%)</strong> — menor porcentaje de error. Úsalo como punto de partida durante 2–3 semanas y ajusta ±150–200 kcal según tu evolución.`;
+      } else {
+        bodyCompCard.classList.add("hidden");
+        formulaNote.innerHTML = `Cálculo estimado con <strong>${formulaUsed}</strong>. <em>(Si agregas tu % de grasa corporal, los resultados tendrán menos porcentaje de error.)</em>`;
+      }
+
+      lastCalc = {
+        bmr,
+        tdee,
+        target,
+        imc: imc.toFixed(1),
+        bodyFat: hasBodyFat ? bodyFat : "",
+        leanMass: hasBodyFat ? leanMass.toFixed(1) : "",
+        fatMass: hasBodyFat ? fatMass.toFixed(1) : "",
+        formulaUsed
+      };
+
+      const pName = document.getElementById("personName").value.trim() || "Sin nombre";
+      const pId = document.getElementById("personId").value.trim() || "—";
+      const pCity = document.getElementById("personCity").value.trim() || "—";
+      const pCountry = document.getElementById("personCountry").value.trim() || "—";
+      document.getElementById("printPersonSummary").textContent = `${pName} · Cédula: ${pId} · ${pCity}, ${pCountry}`;
+      document.getElementById("printDateSummary").textContent = `Fecha: ${document.getElementById("recordDate").value || getTodayISO()}`;
+
+      renderMeals(target);
+    }
+
+    const STORAGE_KEY = "imc_calorias_registros_v1";
+    const recordDateInput = document.getElementById("recordDate");
+    const saveBtn = document.getElementById("saveBtn");
+    const saveStatus = document.getElementById("saveStatus");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const historyList = document.getElementById("historyList");
+
+    let lastCalc = null;
+
+    function getTodayISO() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function loadRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function renderHistory() {
+      const query = (searchInput.value || "").trim().toLowerCase();
+      const records = loadRecords();
+      const filtered = query
+        ? records.filter((r) =>
+            (r.cedula || "").toLowerCase().includes(query) ||
+            (r.nombre || "").toLowerCase().includes(query)
+          )
+        : records;
+
+      if (filtered.length === 0) {
+        historyList.innerHTML = `<p class="note">${query ? "No se encontraron registros para esa búsqueda." : "Aún no hay registros guardados."}</p>`;
+        return;
+      }
+
+      historyList.innerHTML = filtered
+        .map((r) => {
+          const goalText = r.goal === "lose" ? "Bajar peso" : r.goal === "gain" ? "Subir peso" : "Mantenerme";
+          return `
+            <div class="history-item">
+              <div class="history-head">
+                <div>
+                  <strong>${r.nombre || "Sin nombre"}</strong>
+                  <span class="history-meta"> · Cédula: ${r.cedula || "—"}</span>
+                  <div class="history-meta">${r.ciudad || "—"}, ${r.pais || "—"}</div>
+                </div>
+                <div class="history-meta" style="text-align:right;">
+                  <strong>${r.dia || "—"}</strong> · ${r.hora || "—"}
+                </div>
+              </div>
+              <div class="history-stats">
+                <span class="chip">Peso: ${r.weight} kg</span>
+                <span class="chip">IMC: ${r.imc}</span>
+                ${r.bodyFat ? `<span class="chip" style="border-color:rgba(56,189,248,0.45); color:#bae6fd;">Grasa: ${r.bodyFat}% (Magra: ${r.leanMass} kg)</span>` : ""}
+                <span class="chip">TMB: ${Math.round(r.bmr).toLocaleString("es-ES")}</span>
+                <span class="chip">GET: ${Math.round(r.tdee).toLocaleString("es-ES")}</span>
+                <span class="chip">${goalText}: ${Math.round(r.target).toLocaleString("es-ES")} kcal/día</span>
+              </div>
+              <div class="history-actions">
+                <button type="button" class="btn-sm" data-action="load" data-id="${r.id}">Cargar datos</button>
+                <button type="button" class="btn-sm danger" data-action="delete" data-id="${r.id}">Eliminar</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function saveCurrentRecord() {
+      calculate();
+      if (!lastCalc) return;
+      const now = new Date();
+      const hora = now.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const record = {
+        id: Date.now().toString(),
+        nombre: document.getElementById("personName").value.trim(),
+        cedula: document.getElementById("personId").value.trim(),
+        ciudad: document.getElementById("personCity").value.trim(),
+        pais: document.getElementById("personCountry").value.trim(),
+        dia: recordDateInput.value || getTodayISO(),
+        hora,
+        sex: form.elements["sex"].value,
+        age: document.getElementById("age").value,
+        weight: document.getElementById("weight").value,
+        height: document.getElementById("height").value,
+        workLevel: document.getElementById("workLevel").value,
+        doesGym: doesGym.checked,
+        gymDays: document.getElementById("gymDays").value,
+        gymMins: document.getElementById("gymMins").value,
+        gymIntensity: document.getElementById("gymIntensity").value,
+        doesRun: doesRun.checked,
+        runKm: document.getElementById("runKm").value,
+        runDays: document.getElementById("runDays").value,
+        extraSteps: document.getElementById("extraSteps").value,
+        goal: form.elements["goal"].value,
+        targetKg: document.getElementById("targetKg").value,
+        targetDays: document.getElementById("targetDays").value,
+        ...lastCalc
+      };
+
+      const records = loadRecords();
+      records.unshift(record);
+      saveRecords(records);
+      renderHistory();
+      saveStatus.textContent = `Guardado el ${record.dia} a las ${record.hora}.`;
+      setTimeout(() => { saveStatus.textContent = ""; }, 4000);
+    }
+
+    historyList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const records = loadRecords();
+      if (action === "delete") {
+        saveRecords(records.filter((r) => r.id !== id));
+        renderHistory();
+      } else if (action === "load") {
+        const r = records.find((item) => item.id === id);
+        if (!r) return;
+        document.getElementById("personName").value = r.nombre || "";
+        document.getElementById("personId").value = r.cedula || "";
+        document.getElementById("personCity").value = r.ciudad || "";
+        document.getElementById("personCountry").value = r.pais || "";
+        recordDateInput.value = r.dia || getTodayISO();
+        if (r.sex) form.elements["sex"].value = r.sex;
+        document.getElementById("age").value = r.age;
+        document.getElementById("weight").value = r.weight;
+        document.getElementById("height").value = r.height;
+        document.getElementById("bodyFat").value = r.bodyFat || "";
+        document.getElementById("workLevel").value = r.workLevel;
+        doesGym.checked = !!r.doesGym;
+        document.getElementById("gymDays").value = r.gymDays;
+        document.getElementById("gymMins").value = r.gymMins;
+        document.getElementById("gymIntensity").value = r.gymIntensity;
+        doesRun.checked = !!r.doesRun;
+        document.getElementById("runKm").value = r.runKm;
+        document.getElementById("runDays").value = r.runDays;
+        document.getElementById("extraSteps").value = r.extraSteps;
+        if (r.goal) form.elements["goal"].value = r.goal;
+        document.getElementById("targetKg").value = r.targetKg;
+        document.getElementById("targetDays").value = r.targetDays;
+        syncToggles();
+        calculate();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    saveBtn.addEventListener("click", saveCurrentRecord);
+    document.getElementById("printBtn").addEventListener("click", () => {
+      calculate();
+      window.print();
+    });
+    document.querySelectorAll(".step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => goToPage(btn.dataset.step));
+    });
+    document.querySelectorAll("[data-goto]").forEach((btn) => {
+      btn.addEventListener("click", () => goToPage(btn.dataset.goto));
+    });
+    searchInput.addEventListener("input", renderHistory);
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderHistory();
+    });
+
+    const backupStatus = document.getElementById("backupStatus");
+    const importFileInput = document.getElementById("importFileInput");
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function showBackupMsg(msg, isError = false) {
+      backupStatus.style.color = isError ? "#fca5a5" : "#4ade80";
+      backupStatus.textContent = msg;
+      setTimeout(() => { backupStatus.textContent = ""; }, 4500);
+    }
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const records = loadRecords();
+      if (records.length === 0) {
+        showBackupMsg("No hay registros para exportar.", true);
+        return;
+      }
+      downloadFile(JSON.stringify(records, null, 2), `registros_imc_${getTodayISO()}.json`, "application/json");
+      showBackupMsg(`Respaldo descargado (${records.length} registro${records.length === 1 ? "" : "s"}).`);
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const records = loadRecords();
+      if (records.length === 0) {
+        showBackupMsg("No hay registros para exportar.", true);
+        return;
+      }
+      const headers = ["Fecha", "Hora", "Nombre", "Cedula", "Ciudad", "Pais", "Sexo", "Edad", "Peso_kg", "Estatura_cm", "Grasa_%", "Masa_Magra_kg", "IMC", "TMB", "GET", "Meta_kcal", "Objetivo", "Formula"];
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = records.map((r) => [
+        r.dia, r.hora, r.nombre, r.cedula, r.ciudad, r.pais,
+        r.sex === "male" ? "Hombre" : "Mujer",
+        r.age, r.weight, r.height, r.bodyFat || "", r.leanMass || "",
+        r.imc, Math.round(r.bmr), Math.round(r.tdee), Math.round(r.target),
+        r.goal === "lose" ? "Bajar" : r.goal === "gain" ? "Subir" : "Mantener",
+        r.formulaUsed || ""
+      ].map(esc).join(","));
+      const csv = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
+      downloadFile(csv, `registros_imc_${getTodayISO()}.csv`, "text/csv;charset=utf-8;");
+      showBackupMsg(`Archivo Excel (.csv) descargado (${records.length} registro${records.length === 1 ? "" : "s"}).`);
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported)) throw new Error("Formato inválido");
+          const current = loadRecords();
+          const existingIds = new Set(current.map((r) => String(r.id)));
+          let added = 0;
+          imported.forEach((r) => {
+            if (r && typeof r === "object") {
+              const id = String(r.id || Date.now() + Math.random());
+              if (!existingIds.has(id)) {
+                current.push({ ...r, id });
+                existingIds.add(id);
+                added++;
+              }
+            }
+          });
+          saveRecords(current);
+          renderHistory();
+          showBackupMsg(`Importación lista: ${added} registro${added === 1 ? "" : "s"} nuevo${added === 1 ? "" : "s"} agregado${added === 1 ? "" : "s"}.`);
+        } catch {
+          showBackupMsg("No se pudo leer el archivo. Asegúrate de elegir un respaldo .json válido.", true);
+        }
+        importFileInput.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    recordDateInput.value = getTodayISO();
+    doesGym.addEventListener("change", () => { syncToggles(); calculate(); });
+    doesRun.addEventListener("change", () => { syncToggles(); calculate(); });
+    form.addEventListener("input", () => { syncToggles(); calculate(); });
+    form.addEventListener("change", () => { syncToggles(); calculate(); });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      calculate();
+      goToPage(3);
+    });
+
+    syncToggles();
+    calculate();
+    renderHistory();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
